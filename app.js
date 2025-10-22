@@ -7,13 +7,10 @@ document.getElementById('canvas-container').appendChild(renderer.domElement);
 
 camera.position.z = 15;
 
-// Load party background image with proper scaling
+// Load party background images (horizontal and vertical)
 const partyTextureLoader = new THREE.TextureLoader();
-const partyTexture = partyTextureLoader.load('party.png', function(texture) {
-    // Set texture to cover (scale, not squish)
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-});
+const partyTexture = partyTextureLoader.load('party.png');
+const partyVertTexture = partyTextureLoader.load('party_vert.png');
 
 // Create background plane that scales properly
 const bgGeometry = new THREE.PlaneGeometry(1, 1);
@@ -30,13 +27,21 @@ scene.add(bgPlane);
 function updateBackgroundScale() {
     const aspectRatio = window.innerWidth / window.innerHeight;
 
+    // Use vertical background on mobile (portrait)
+    if (aspectRatio < 1) {
+        bgMaterial.map = partyVertTexture;
+    } else {
+        bgMaterial.map = partyTexture;
+    }
+    bgMaterial.needsUpdate = true;
+
     // Calculate camera height at background plane distance
     const vFOV = THREE.MathUtils.degToRad(camera.fov);
     const distance = Math.abs(bgPlane.position.z - camera.position.z);
     const height = 2 * Math.tan(vFOV / 2) * distance;
     const width = height * aspectRatio;
 
-    // Scale background to cover full screen (vertical crop on mobile)
+    // Scale background to cover full screen
     bgPlane.scale.set(width, height, 1);
 }
 updateBackgroundScale();
@@ -289,7 +294,7 @@ imageData.forEach((data, index) => {
     const z = 0; // Flat on the screen plane
 
     // Create person image
-    const size = 2; // Half the size (was 4, now 2)
+    const size = 3; // 50% bigger (was 2, now 3)
     const geometry = new THREE.PlaneGeometry(size, size);
     const material = new THREE.MeshBasicMaterial({
         map: selectedImage.texture,
@@ -312,12 +317,13 @@ imageData.forEach((data, index) => {
         person: selectedImage.person,
         // Behavior properties
         wanderDirection: Math.random() * Math.PI * 2,
-        behaviorChangeTimer: 600, // Change behavior every 10 seconds (60fps * 10)
-        currentBehavior: 'walk', // walk, shake, jump
+        behaviorChangeTimer: Math.random() * 600, // Random start time so they all act different from the start
+        currentBehavior: ['walk', 'shake', 'jump', 'walk_fast', 'walk_slow'][Math.floor(Math.random() * 5)], // Start with random behavior
         behaviorTimer: 0,
         walkSpeed: 0.02 + Math.random() * 0.04, // Random walk speed
         shakeIntensity: 0,
-        jumpPhase: 0,
+        shakeDuration: 0,
+        jumpPhase: Math.random() * Math.PI * 2, // Random jump start
         originalY: y
     };
 
@@ -371,12 +377,12 @@ function onPointerMove(event) {
     if (Math.abs(deltaMove.x) > 2 || Math.abs(deltaMove.y) > 2) {
         isDragging = true;
 
-        // Hide instructions on first interaction
+        // Hide birthday screen on first interaction
         if (!hasInteracted) {
             hasInteracted = true;
-            const instructions = document.getElementById('instructions');
-            if (instructions) {
-                instructions.classList.add('hidden');
+            const birthdayScreen = document.getElementById('birthday-screen');
+            if (birthdayScreen) {
+                birthdayScreen.classList.add('hidden');
             }
         }
 
@@ -401,13 +407,14 @@ function onPointerUp(event) {
 function handleClick(event) {
     event.preventDefault();
 
-    // Hide instructions on first click
+    // Hide birthday screen on first click
     if (!hasInteracted) {
         hasInteracted = true;
-        const instructions = document.getElementById('instructions');
-        if (instructions) {
-            instructions.classList.add('hidden');
+        const birthdayScreen = document.getElementById('birthday-screen');
+        if (birthdayScreen) {
+            birthdayScreen.classList.add('hidden');
         }
+        return; // Just hide screen, don't process click
     }
 
     // If there's already an expanded star, just toggle it
@@ -480,19 +487,6 @@ function expandStar(star) {
         face.lookAt(camera.position);
 
         headGroup.add(face);
-
-        // Animated mouth overlay (simple black circle that scales)
-        const mouthGeometry = new THREE.CircleGeometry(0.2, 16);
-        const mouthMaterial = new THREE.MeshBasicMaterial({
-            color: 0x000000,
-            transparent: true,
-            opacity: 0.8
-        });
-        const mouth = new THREE.Mesh(mouthGeometry, mouthMaterial);
-        mouth.position.set(0, -0.8, 0.01);
-        mouth.userData.isMouth = true;
-        mouth.userData.mouthPhase = 0;
-        headGroup.add(mouth);
 
         star.userData.headImage = headGroup;
         star.userData.headImage.scale.set(0, 0, 1);
@@ -871,15 +865,6 @@ function animate() {
             person.userData.headImage.position.y = bounce;
             person.userData.headImage.position.x = sway;
             person.userData.headImage.rotation.z = tilt;
-
-            // Animate mouth
-            person.userData.headImage.children.forEach(mouth => {
-                if (mouth.userData.isMouth) {
-                    mouth.userData.mouthPhase += 0.1;
-                    const mouthScale = 1 + Math.sin(mouth.userData.mouthPhase) * 0.3;
-                    mouth.scale.set(1, mouthScale, 1);
-                }
-            });
         }
     });
 

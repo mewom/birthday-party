@@ -46,36 +46,83 @@
             opacity: 1;
         }
 
-        #instructions {
+        #birthday-screen {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: white;
-            text-align: center;
-            font-size: 18px;
-            opacity: 1;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 30px;
-            border: 2px solid white;
-            border-radius: 15px;
-            max-width: 400px;
-            transition: opacity 0.5s;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.85);
             z-index: 100;
+            transition: opacity 0.5s;
+            cursor: pointer;
         }
 
-        #instructions.hidden {
+        #birthday-screen.hidden {
             opacity: 0;
             pointer-events: none;
+        }
+
+        #birthday-title {
+            font-size: 72px;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            letter-spacing: 8px;
+            animation: glow 2s ease-in-out infinite;
+            text-shadow:
+                0 0 10px #fff,
+                0 0 20px #fff,
+                0 0 30px #fff,
+                0 0 40px #ff00de,
+                0 0 70px #ff00de,
+                0 0 80px #ff00de,
+                0 0 100px #ff00de,
+                0 0 150px #ff00de;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                text-shadow:
+                    0 0 10px #fff,
+                    0 0 20px #fff,
+                    0 0 30px #fff,
+                    0 0 40px #ff00de,
+                    0 0 70px #ff00de,
+                    0 0 80px #ff00de,
+                    0 0 100px #ff00de,
+                    0 0 150px #ff00de;
+            }
+            50% {
+                text-shadow:
+                    0 0 5px #fff,
+                    0 0 10px #fff,
+                    0 0 15px #fff,
+                    0 0 20px #00fff9,
+                    0 0 35px #00fff9,
+                    0 0 40px #00fff9,
+                    0 0 50px #00fff9,
+                    0 0 75px #00fff9;
+            }
+        }
+
+        @media (max-width: 600px) {
+            #birthday-title {
+                font-size: 48px;
+                letter-spacing: 4px;
+            }
         }
     </style>
 </head>
 <body>
     <div id="canvas-container"></div>
-    <div id="instructions">
-        <h2 style="margin-bottom: 15px;">Welcome</h2>
-        <p>Drag to explore the constellation</p>
-        <p style="margin-top: 10px;">Click on a glowing image to receive your message</p>
+    <div id="birthday-screen">
+        <h1 id="birthday-title">HAPPY BIRTHDAY</h1>
+        <p style="margin-top: 20px; font-size: 14px; opacity: 0.8;">Click anywhere to celebrate</p>
     </div>
     <div id="horoscope-text"></div>
 
