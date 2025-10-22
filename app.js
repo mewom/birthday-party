@@ -771,6 +771,15 @@ renderer.domElement.addEventListener('touchstart', onPointerDown, false);
 renderer.domElement.addEventListener('touchmove', onPointerMove, false);
 renderer.domElement.addEventListener('touchend', onPointerUp, false);
 
+// Birthday screen click handler
+const birthdayScreen = document.getElementById('birthday-screen');
+if (birthdayScreen) {
+    birthdayScreen.addEventListener('click', function() {
+        hasInteracted = true;
+        birthdayScreen.classList.add('hidden');
+    });
+}
+
 // Animation loop
 let animationTime = 0;
 function animate() {
